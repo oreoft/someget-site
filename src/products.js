@@ -153,6 +153,24 @@ export const products = [
     },
   },
   {
+    id: 'duosim',
+    darkIcon: true,
+    tint: '#1FB866',
+    name: 'DuoSim',
+    platforms: ['iOS'],
+    storeUrl: 'https://apps.apple.com/app/id6847145669',
+    zh: {
+      storeName: 'DuoSim：另一张卡的电话短信',
+      tagline: '另一张卡，接进系统电话。',
+      summary: '把你留在别处的一张 SIM 卡接进 iPhone 自带的「电话」：来电全屏响铃，在「电话」和通讯录里选 DuoSim 就能拨出，短信和验证码实时送达。',
+    },
+    en: {
+      storeName: 'DuoSim: Your Other SIM',
+      tagline: 'Your other SIM, right in the Phone app.',
+      summary: 'Bring a SIM card you keep somewhere else into the iPhone’s own Phone app: calls ring full screen, you dial out from the Phone app or Contacts, and texts and codes arrive in real time.',
+    },
+  },
+  {
     id: 'overlc',
     tint: '#41B146',
     name: 'overLc',

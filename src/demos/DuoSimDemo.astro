@@ -1,0 +1,581 @@
+---
+// DuoSim 演示：信息列表 → 打开对话 → 新信息发一条 → 回到列表模拟来电并接起。
+// App 本身跟随系统语言，演示里的界面文字按页面语言写。
+interface Props {
+  lang: 'zh' | 'en';
+}
+
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const t = zh
+  ? {
+      messages: '信息', recents: '最近通话', contacts: '通讯录', keypad: '拨号键盘',
+      search: '搜索', newMsg: '新信息', cancel: '取消', to: '收件人：', sendTo: '发给',
+      incoming: '模拟来电', reply: '回复', back: '返回',
+      banner: '演示模式 · 示例数据',
+      rows: [
+        { peer: '138 0013 8000', text: '到家记得回个电话 😊', time: '10:07', unread: true },
+        { peer: '95588', text: '【工商银行】验证码 482913，10 分钟内有效。', time: '9:35', unread: true },
+        { peer: '139 1234 5678', text: '能，电话也能接，不用开漫游。', time: '5:35', unread: false },
+      ],
+      thread: [
+        { me: false, text: '新卡装好了，能打能接。' },
+        { me: true, text: '那太好了，出门不用带两部手机了。' },
+        { me: false, text: '到家记得回个电话 😊' },
+      ],
+      contacts: [
+        { name: '王小明', number: '138 0013 8000' },
+        { name: '李雷', number: '139 1234 5678' },
+        { name: '张伟', number: '137 0013 7000' },
+      ],
+      newText: '今晚七点老地方见',
+      callFrom: '138 0013 8000',
+      callSub: '移动电话',
+      accept: '接听', decline: '拒绝', inCall: '正在通话', hangup: '挂断', connected: '已接通',
+      tip: { open: '点开一条对话', compose: '点右上角的新信息', pick: '挑一个号码', send: '点发送', call: '点「模拟来电」', answer: '点接听' },
+      again: '再来一次',
+    }
+  : {
+      messages: 'Messages', recents: 'Recents', contacts: 'Contacts', keypad: 'Keypad',
+      search: 'Search', newMsg: 'New Message', cancel: 'Cancel', to: 'To:', sendTo: 'Send to',
+      incoming: 'Simulated Call', reply: 'Reply', back: 'Back',
+      banner: 'Demo Mode · Sample Data',
+      rows: [
+        { peer: '+1 (415) 555-0132', text: 'You know me too well 😄', time: '10:07', unread: true },
+        { peer: 'CityBank', text: 'CityBank: 482913 is your verification code.', time: '9:35', unread: true },
+        { peer: '+1 (212) 555-0178', text: 'Yep, calls too. No roaming needed.', time: '5:35', unread: false },
+      ],
+      thread: [
+        { me: false, text: 'Got the new SIM set up. Calls and texts both work.' },
+        { me: true, text: 'Great, no need to carry two phones anymore.' },
+        { me: false, text: 'You know me too well 😄' },
+      ],
+      contacts: [
+        { name: 'Alex Chen', number: '+1 (415) 555-0132' },
+        { name: 'Jamie Lee', number: '+1 (212) 555-0178' },
+        { name: 'Morgan Wu', number: '+1 (310) 555-0114' },
+      ],
+      newText: 'See you at 7 tonight',
+      callFrom: '+1 (415) 555-0132',
+      callSub: 'mobile',
+      accept: 'Accept', decline: 'Decline', inCall: 'Call in progress', hangup: 'End', connected: 'Connected',
+      tip: { open: 'Tap a conversation', compose: 'Tap the compose button', pick: 'Pick a number', send: 'Tap Send', call: 'Tap Simulated Call', answer: 'Tap Accept' },
+      again: 'Start over',
+    };
+---
+
+<div class="ds" data-demo="duosim" data-start="list">
+  <!-- 信息列表 -->
+  <div class="scr" data-screen="list">
+    <div class="banner">{t.banner}</div>
+    <div class="nav"><span class="title">{t.messages}</span><span class="actions"><span class="gear" aria-hidden="true">⚙</span><button type="button" class="compose pulse" data-go="compose" aria-label={t.newMsg}>✎</button></span></div>
+    <div class="search" aria-hidden="true">🔍 {t.search}</div>
+    <div class="card list">
+      {t.rows.map((r, i) => (
+        <button type="button" class="row pulse-row" data-go="thread">
+          <span class="avatar" aria-hidden="true"></span>
+          <span class="grow">
+            <span class="line"><b>{r.peer}</b><small class="muted">{r.time}</small></span>
+            <span class="line"><span class="snippet">{r.text}</span>{r.unread && <i class="unread" aria-hidden="true"></i>}</span>
+          </span>
+        </button>
+      ))}
+    </div>
+    <div class="sim-row">
+      <button type="button" class="sim pulse" data-go="ringing">📞 {t.incoming}</button>
+    </div>
+    <span class="tip">{t.tip.open}</span>
+    <div class="tabs"><span>{t.recents}</span><span>{t.contacts}</span><span>{t.keypad}</span><span class="on">{t.messages}</span></div>
+  </div>
+
+  <!-- 对话 -->
+  <div class="scr" data-screen="thread" hidden>
+    <div class="banner">{t.banner}</div>
+    <div class="nav small"><button type="button" class="link" data-go="list">‹ {t.messages}</button><span class="peer">{t.rows[0].peer}</span></div>
+    <div class="bubbles">
+      {t.thread.map((m) => <p class:list={['bubble', { me: m.me }]}>{m.text}</p>)}
+    </div>
+    <div class="composer" aria-hidden="true"><span class="muted">{t.reply}…</span></div>
+    <span class="tip">{t.tip.compose}</span>
+  </div>
+
+  <!-- 新信息 -->
+  <div class="scr sheet-bg" data-screen="compose" hidden>
+    <div class="sheet">
+      <div class="banner inside">{t.banner}</div>
+      <div class="nav small"><button type="button" class="link" data-go="list">{t.cancel}</button><span class="title-sm">{t.newMsg}</span><span></span></div>
+      <div class="card to"><span class="muted">{t.to}</span><span class="muted">{zh ? '号码或姓名' : 'Number or name'}</span></div>
+      <p class="group">{t.contacts}</p>
+      <div class="card list">
+        {t.contacts.map((c) => (
+          <button type="button" class="row pulse-row" data-go="sent">
+            <span class="avatar small" aria-hidden="true"></span>
+            <span class="grow"><b>{c.name}</b><br /><small class="muted">{c.number}</small></span>
+          </button>
+        ))}
+      </div>
+      <span class="tip left">{t.tip.pick}</span>
+    </div>
+  </div>
+
+  <!-- 发出去之后 -->
+  <div class="scr" data-screen="sent" hidden>
+    <div class="banner">{t.banner}</div>
+    <div class="nav small"><button type="button" class="link" data-go="list">‹ {t.messages}</button><span class="peer">{t.contacts[0].name}</span></div>
+    <div class="bubbles">
+      {t.thread.slice(1).map((m) => <p class:list={['bubble', { me: m.me }]}>{m.text}</p>)}
+      <p class="bubble me new">{t.newText}<small>{zh ? '已送达' : 'Delivered'}</small></p>
+    </div>
+    <div class="composer" aria-hidden="true"><span class="muted">{t.reply}…</span></div>
+    <button type="button" class="again" data-go="list">{t.again}</button>
+    <span class="tip">{t.tip.call}</span>
+  </div>
+
+  <!-- 来电 -->
+  <div class="scr call" data-screen="ringing" hidden>
+    <p class="call-label">{t.incoming}</p>
+    <p class="call-name">{t.callFrom}</p>
+    <p class="call-sub">{t.callSub}</p>
+    <div class="call-actions">
+      <button type="button" class="round decline" data-go="list" aria-label={t.decline}>✕</button>
+      <button type="button" class="round accept pulse" data-go="active" aria-label={t.accept}>✆</button>
+    </div>
+    <span class="tip light">{t.tip.answer}</span>
+  </div>
+
+  <!-- 通话中 -->
+  <div class="scr call active" data-screen="active" hidden>
+    <p class="call-label">{t.inCall}</p>
+    <p class="call-name">{t.callFrom}</p>
+    <p class="call-sub">{t.connected} · 00:04</p>
+    <div class="call-actions center">
+      <button type="button" class="round hangup" data-go="list" aria-label={t.hangup}>✆</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initDemos } from './runtime';
+  initDemos();
+</script>
+
+<style>
+  .ds {
+    position: absolute;
+    inset: 0;
+    background: #f2f2f7;
+    color: #111;
+    --pulse-rgb: 18, 161, 96;
+    --green: #16b364;
+    --green-dark: #0f9a56;
+  }
+  .scr {
+    position: absolute;
+    inset: 0;
+    padding: 46px 14px 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .scr[hidden] {
+    display: none;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+  }
+  .banner {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--green);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .banner.inside {
+    position: static;
+    border-radius: 10px;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+  }
+  .nav.small {
+    padding: 4px 2px 4px;
+    gap: 8px;
+  }
+  .title {
+    font-size: 26px;
+    font-weight: 700;
+  }
+  .title-sm {
+    font-weight: 600;
+  }
+  .peer {
+    font-weight: 600;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: var(--green-dark);
+    font-size: 20px;
+  }
+  .compose {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--green);
+    color: #fff;
+    font-size: 18px;
+    text-align: center;
+  }
+  .search {
+    background: #e3e3e8;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 13px;
+    color: #8e8e93;
+  }
+  .group {
+    margin: 8px 4px 0;
+    font-size: 11px;
+    color: #8e8e93;
+  }
+  .card {
+    background: #fff;
+    border-radius: 12px;
+  }
+  .card.to {
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .list .row + .row {
+    border-top: 1px solid #ececf0;
+  }
+  .grow {
+    flex: 1;
+    min-width: 0;
+  }
+  .line {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .line b {
+    font-size: 15px;
+  }
+  .snippet {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #3c3c43;
+  }
+  .muted {
+    color: #8e8e93;
+  }
+  .avatar {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: linear-gradient(#a8b0d0, #7d84b5);
+    position: relative;
+  }
+  .avatar::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 9px;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+  }
+  .avatar.small {
+    width: 32px;
+    height: 32px;
+  }
+  .unread {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+    align-self: center;
+  }
+  .link {
+    color: var(--green-dark);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .sim-row {
+    margin-top: auto;
+    display: flex;
+    justify-content: center;
+  }
+  .sim {
+    background: #fff;
+    border-radius: 999px;
+    padding: 9px 18px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--green-dark);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+  .tabs {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 56px;
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-start;
+    padding-top: 10px;
+    background: rgba(249, 249, 249, 0.95);
+    border-top: 1px solid #e5e5ea;
+    font-size: 11px;
+    color: #8e8e93;
+  }
+  .tabs .on {
+    color: var(--green-dark);
+    font-weight: 600;
+  }
+  .bubbles {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 6px;
+  }
+  .bubble {
+    max-width: 78%;
+    margin: 0;
+    padding: 7px 11px;
+    border-radius: 16px;
+    background: #e5e5ea;
+    font-size: 13px;
+    line-height: 1.35;
+    align-self: flex-start;
+  }
+  .bubble.me {
+    background: var(--green);
+    color: #fff;
+    align-self: flex-end;
+  }
+  .bubble.new {
+    animation: pop 0.35s ease-out;
+  }
+  .bubble small {
+    display: block;
+    font-size: 10px;
+    opacity: 0.8;
+    text-align: right;
+  }
+  .composer {
+    background: #fff;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+    border: 1px solid #e0e0e5;
+  }
+  .sheet-bg {
+    background: rgba(0, 0, 0, 0.35);
+    padding: 0;
+  }
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: 44px;
+    background: #f2f2f7;
+    border-radius: 14px 14px 0 0;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .again {
+    position: absolute;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #fff;
+    color: #111;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  }
+  .call {
+    background: linear-gradient(#1f2a24, #0c120f);
+    color: #fff;
+    align-items: center;
+    padding-top: 96px;
+    gap: 6px;
+  }
+  .call-label {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.7;
+  }
+  .call-name {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 600;
+  }
+  .call-sub {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.7;
+  }
+  .call-actions {
+    margin-top: auto;
+    margin-bottom: 54px;
+    display: flex;
+    gap: 70px;
+  }
+  .call-actions.center {
+    gap: 0;
+  }
+  .round {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: #fff;
+    text-align: center;
+  }
+  .decline,
+  .hangup {
+    background: #ff3b30;
+  }
+  .accept {
+    background: #30d158;
+  }
+  .tip {
+    align-self: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #0b7a45;
+  }
+  .tip.left {
+    align-self: flex-start;
+    margin-left: 4px;
+  }
+  .tip.light {
+    color: #8ff0b6;
+    margin-bottom: 6px;
+  }
+  .pulse,
+  .pulse-row {
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgba(var(--pulse-rgb), 0.45);
+    }
+    50% {
+      box-shadow: 0 0 0 6px rgba(var(--pulse-rgb), 0);
+    }
+  }
+  @keyframes pop {
+    from {
+      transform: scale(0.9);
+      opacity: 0;
+    }
+  }
+  @media (prefers-color-scheme: dark) {
+    .ds {
+      background: #000;
+      color: #fff;
+    }
+    .banner {
+      background: #12a160;
+    }
+    .search,
+    .composer,
+    .card,
+    .sim,
+    .again {
+      background: #1c1c1e;
+      color: #fff;
+    }
+    .search {
+      color: #8e8e93;
+    }
+    .composer {
+      border-color: rgba(84, 84, 88, 0.6);
+    }
+    .snippet {
+      color: rgba(235, 235, 245, 0.8);
+    }
+    .list .row + .row {
+      border-top-color: rgba(84, 84, 88, 0.6);
+    }
+    .tabs {
+      background: rgba(22, 22, 23, 0.94);
+      border-top-color: rgba(84, 84, 88, 0.6);
+    }
+    .bubble {
+      background: #2c2c2e;
+    }
+    .sheet {
+      background: #1c1c1e;
+    }
+    .sheet .card {
+      background: #2c2c2e;
+    }
+    .link,
+    .sim,
+    .tabs .on,
+    .actions {
+      color: #30d158;
+    }
+    .tip {
+      color: #30d158;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pulse,
+    .pulse-row,
+    .bubble.new {
+      animation: none;
+    }
+  }
+</style>

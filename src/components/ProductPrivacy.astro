@@ -11,13 +11,14 @@ import blink from '../content/blink.js';
 import raiju from '../content/raiju.js';
 import fastzz from '../content/fastzz.js';
 import herdsman from '../content/herdsman.js';
+import duosim from '../content/duosim.js';
 
 interface Props {
   id: string;
   lang: 'zh' | 'en';
 }
 
-const contents: Record<string, any> = { loopback, muninn, instash, blink, raiju, fastzz, herdsman };
+const contents: Record<string, any> = { loopback, muninn, instash, blink, raiju, fastzz, herdsman, duosim };
 const { id, lang } = Astro.props;
 const product = getProduct(id);
 const policy = contents[id][lang].privacy;
