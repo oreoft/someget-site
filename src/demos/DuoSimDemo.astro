@@ -23,7 +23,7 @@ const t = zh
         { me: true, text: '那太好了，出门不用带两部手机了。' },
         { me: false, text: '到家记得回个电话 😊' },
       ],
-      contacts: [
+      people: [
         { name: '王小明', number: '138 0013 8000' },
         { name: '李雷', number: '139 1234 5678' },
         { name: '张伟', number: '137 0013 7000' },
@@ -32,7 +32,7 @@ const t = zh
       callFrom: '138 0013 8000',
       callSub: '移动电话',
       accept: '接听', decline: '拒绝', inCall: '正在通话', hangup: '挂断', connected: '已接通',
-      tip: { open: '点开一条对话', compose: '点右上角的新信息', pick: '挑一个号码', send: '点发送', call: '点「模拟来电」', answer: '点接听' },
+      tip: { open: '点开一条对话', compose: '返回后点右上角的新信息', pick: '挑一个号码', send: '点发送', call: '返回后点「模拟来电」', answer: '点接听' },
       again: '再来一次',
     }
   : {
@@ -50,7 +50,7 @@ const t = zh
         { me: true, text: 'Great, no need to carry two phones anymore.' },
         { me: false, text: 'You know me too well 😄' },
       ],
-      contacts: [
+      people: [
         { name: 'Alex Chen', number: '+1 (415) 555-0132' },
         { name: 'Jamie Lee', number: '+1 (212) 555-0178' },
         { name: 'Morgan Wu', number: '+1 (310) 555-0114' },
@@ -59,21 +59,37 @@ const t = zh
       callFrom: '+1 (415) 555-0132',
       callSub: 'mobile',
       accept: 'Accept', decline: 'Decline', inCall: 'Call in progress', hangup: 'End', connected: 'Connected',
-      tip: { open: 'Tap a conversation', compose: 'Tap the compose button', pick: 'Pick a number', send: 'Tap Send', call: 'Tap Simulated Call', answer: 'Tap Accept' },
+      tip: { open: 'Tap a conversation', compose: 'Go back, then tap compose', pick: 'Pick a number', send: 'Tap Send', call: 'Go back, then tap Simulated Call', answer: 'Tap Accept' },
       again: 'Start over',
     };
+// 图标统一用线条 SVG：文字符号在 iOS 上会被换成彩色表情
+const svg = (body: string, size = 18, fill = false) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true" ` +
+  (fill ? 'fill="currentColor" stroke="none"' : 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"') +
+  `>${body}</svg>`;
+const P = {
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+  search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  keypad: [5, 12, 19].flatMap((y) => [5, 12, 19].map((x) => `<circle cx="${x}" cy="${y}" r="2.2"/>`)).join(''),
+  message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+};
 ---
 
 <div class="ds" data-demo="duosim" data-start="list">
   <!-- 信息列表 -->
   <div class="scr" data-screen="list">
     <div class="banner">{t.banner}</div>
-    <div class="nav"><span class="title">{t.messages}</span><span class="actions"><span class="gear" aria-hidden="true">⚙</span><button type="button" class="compose pulse" data-go="compose" aria-label={t.newMsg}>✎</button></span></div>
-    <div class="search" aria-hidden="true">🔍 {t.search}</div>
+    <div class="nav"><span class="title">{t.messages}</span><span class="actions"><span class="gear" aria-hidden="true"><Fragment set:html={svg(P.gear, 20)} /></span><button type="button" class="compose pulse" data-go="compose" aria-label={t.newMsg}><Fragment set:html={svg(P.edit, 17)} /></button></span></div>
+    <div class="search" aria-hidden="true"><Fragment set:html={svg(P.search, 14)} />{t.search}</div>
     <div class="card list">
       {t.rows.map((r, i) => (
-        <button type="button" class="row pulse-row" data-go="thread">
-          <span class="avatar" aria-hidden="true"></span>
+        <button type="button" class:list={['row', { 'pulse-row': i === 0 }]} data-go="thread">
+          <span class="avatar" aria-hidden="true"><Fragment set:html={svg(P.user, 20)} /></span>
           <span class="grow">
             <span class="line"><b>{r.peer}</b><small class="muted">{r.time}</small></span>
             <span class="line"><span class="snippet">{r.text}</span>{r.unread && <i class="unread" aria-hidden="true"></i>}</span>
@@ -81,11 +97,16 @@ const t = zh
         </button>
       ))}
     </div>
-    <div class="sim-row">
-      <button type="button" class="sim pulse" data-go="ringing">📞 {t.incoming}</button>
-    </div>
     <span class="tip">{t.tip.open}</span>
-    <div class="tabs"><span>{t.recents}</span><span>{t.contacts}</span><span>{t.keypad}</span><span class="on">{t.messages}</span></div>
+    <div class="sim-row">
+      <button type="button" class="sim pulse" data-go="ringing"><Fragment set:html={svg(P.phone, 15, true)} />{t.incoming}</button>
+    </div>
+    <div class="tabs" aria-hidden="true">
+      <span><Fragment set:html={svg(P.clock, 20)} />{t.recents}</span>
+      <span><Fragment set:html={svg(P.user, 20)} />{t.contacts}</span>
+      <span><Fragment set:html={svg(P.keypad, 20, true)} />{t.keypad}</span>
+      <span class="on"><Fragment set:html={svg(P.message, 20, true)} />{t.messages}</span>
+    </div>
   </div>
 
   <!-- 对话 -->
@@ -107,9 +128,9 @@ const t = zh
       <div class="card to"><span class="muted">{t.to}</span><span class="muted">{zh ? '号码或姓名' : 'Number or name'}</span></div>
       <p class="group">{t.contacts}</p>
       <div class="card list">
-        {t.contacts.map((c) => (
-          <button type="button" class="row pulse-row" data-go="sent">
-            <span class="avatar small" aria-hidden="true"></span>
+        {t.people.map((c, i) => (
+          <button type="button" class:list={['row', { 'pulse-row': i === 0 }]} data-go="sent">
+            <span class="avatar small" aria-hidden="true"><Fragment set:html={svg(P.user, 17)} /></span>
             <span class="grow"><b>{c.name}</b><br /><small class="muted">{c.number}</small></span>
           </button>
         ))}
@@ -121,7 +142,7 @@ const t = zh
   <!-- 发出去之后 -->
   <div class="scr" data-screen="sent" hidden>
     <div class="banner">{t.banner}</div>
-    <div class="nav small"><button type="button" class="link" data-go="list">‹ {t.messages}</button><span class="peer">{t.contacts[0].name}</span></div>
+    <div class="nav small"><button type="button" class="link" data-go="list">‹ {t.messages}</button><span class="peer">{t.people[0].name}</span></div>
     <div class="bubbles">
       {t.thread.slice(1).map((m) => <p class:list={['bubble', { me: m.me }]}>{m.text}</p>)}
       <p class="bubble me new">{t.newText}<small>{zh ? '已送达' : 'Delivered'}</small></p>
@@ -137,8 +158,8 @@ const t = zh
     <p class="call-name">{t.callFrom}</p>
     <p class="call-sub">{t.callSub}</p>
     <div class="call-actions">
-      <button type="button" class="round decline" data-go="list" aria-label={t.decline}>✕</button>
-      <button type="button" class="round accept pulse" data-go="active" aria-label={t.accept}>✆</button>
+      <button type="button" class="round decline" data-go="list" aria-label={t.decline}><Fragment set:html={svg(P.x, 26)} /></button>
+      <button type="button" class="round accept pulse" data-go="active" aria-label={t.accept}><Fragment set:html={svg(P.phone, 26, true)} /></button>
     </div>
     <span class="tip light">{t.tip.answer}</span>
   </div>
@@ -149,7 +170,7 @@ const t = zh
     <p class="call-name">{t.callFrom}</p>
     <p class="call-sub">{t.connected} · 00:04</p>
     <div class="call-actions center">
-      <button type="button" class="round hangup" data-go="list" aria-label={t.hangup}>✆</button>
+      <button type="button" class="round hangup" data-go="list" aria-label={t.hangup}><span class="down"><Fragment set:html={svg(P.phone, 26, true)} /></span></button>
     </div>
   </div>
 </div>
@@ -172,7 +193,7 @@ const t = zh
   .scr {
     position: absolute;
     inset: 0;
-    padding: 46px 14px 64px;
+    padding: 70px 14px 64px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -194,7 +215,10 @@ const t = zh
     left: 0;
     right: 0;
     top: 0;
-    height: 26px;
+    /* 灵动岛占到 36px，文字排在它下面 */
+    height: 62px;
+    padding-top: 38px;
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -205,6 +229,9 @@ const t = zh
   }
   .banner.inside {
     position: static;
+    height: 26px;
+    padding-top: 0;
+    flex-shrink: 0;
     border-radius: 10px;
   }
   .nav {
@@ -232,7 +259,9 @@ const t = zh
     align-items: center;
     gap: 14px;
     color: var(--green-dark);
-    font-size: 20px;
+  }
+  .gear {
+    display: inline-flex;
   }
   .compose {
     display: inline-flex;
@@ -243,10 +272,11 @@ const t = zh
     border-radius: 10px;
     background: var(--green);
     color: #fff;
-    font-size: 18px;
-    text-align: center;
   }
   .search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     background: #e3e3e8;
     border-radius: 10px;
     padding: 7px 10px;
@@ -306,19 +336,11 @@ const t = zh
     height: 38px;
     flex-shrink: 0;
     border-radius: 50%;
-    background: linear-gradient(#a8b0d0, #7d84b5);
-    position: relative;
-  }
-  .avatar::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 9px;
-    width: 12px;
-    height: 12px;
-    margin-left: -6px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.9);
+    background: linear-gradient(#b4b9c6, #8a90a0);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .avatar.small {
     width: 32px;
@@ -339,10 +361,14 @@ const t = zh
   }
   .sim-row {
     margin-top: auto;
+    margin-bottom: 6px;
     display: flex;
     justify-content: center;
   }
   .sim {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
     background: #fff;
     border-radius: 999px;
     padding: 9px 18px;
@@ -360,11 +386,20 @@ const t = zh
     display: flex;
     justify-content: space-around;
     align-items: flex-start;
-    padding-top: 10px;
+    padding: 7px 12px 0;
+    box-sizing: border-box;
     background: rgba(249, 249, 249, 0.95);
     border-top: 1px solid #e5e5ea;
-    font-size: 11px;
+    font-size: 10px;
     color: #8e8e93;
+  }
+  .tabs span {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    white-space: nowrap;
   }
   .tabs .on {
     color: var(--green-dark);
@@ -476,9 +511,11 @@ const t = zh
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 24px;
     color: #fff;
-    text-align: center;
+  }
+  .down {
+    display: inline-flex;
+    transform: rotate(135deg);
   }
   .decline,
   .hangup {
@@ -501,9 +538,18 @@ const t = zh
     color: #8ff0b6;
     margin-bottom: 6px;
   }
-  .pulse,
-  .pulse-row {
+  .pulse {
     animation: pulse 1.6s ease-in-out infinite;
+  }
+  /* 行在卡片里，向外扩散会压到相邻行，改成行内淡淡闪一下 */
+  .pulse-row {
+    border-radius: 12px;
+    animation: pulse-row 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse-row {
+    50% {
+      background: rgba(var(--pulse-rgb), 0.1);
+    }
   }
   @keyframes pulse {
     0%,
